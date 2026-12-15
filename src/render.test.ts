@@ -119,6 +119,28 @@ describe("card rendering", () => {
     );
   });
 
+  test("sets viewBox to match the rendered dimensions", () => {
+    const config = loadConfig(
+      JSON.stringify({
+        card: {
+          lines: [{ key: "Role", type: "kv", value: "Engineer" }],
+        },
+        layout: {
+          charWidthPx: 10,
+          columnGapPx: 20,
+          paddingPx: 10,
+          rowHeightPx: 20,
+          valueColumn: 12,
+        },
+      })
+    );
+    const svg = renderSvg(config, ["##"], stats, config.themes.dark);
+
+    expect(xpath(svg, "string(/*/@width)")).toBe("260px");
+    expect(xpath(svg, "string(/*/@height)")).toBe("40px");
+    expect(xpath(svg, "string(/*/@viewBox)")).toBe("0 0 260 40");
+  });
+
   test("grows ASCII art to match multiline content in both CLI outputs", () => {
     const outputDir = mkdtempSync(
       path.join(tmpdir(), "ascii-profile-card-test-")
@@ -154,7 +176,12 @@ describe("card rendering", () => {
         expect(xpath(svg, `string(${infoRows}[12]/*[@class='value'])`)).toBe(
           "Go"
         );
+        const width = xpath(svg, "string(/*/@width)");
+        expect(width).toMatch(/^\d+px$/u);
         expect(xpath(svg, "string(/*/@height)")).toBe("260px");
+        expect(xpath(svg, "string(/*/@viewBox)")).toBe(
+          `0 0 ${width.slice(0, -2)} 260`
+        );
       }
     } finally {
       rmSync(outputDir, { force: true, recursive: true });

@@ -212,7 +212,7 @@ export const renderSvg = (
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}px" height="${String(height)}px" font-family="${escapeXmlAttribute(layout.fontFamily)}" font-size="${String(layout.fontSizePx)}px">
+<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}px" height="${String(height)}px" viewBox="0 0 ${String(width)} ${String(height)}" font-family="${escapeXmlAttribute(layout.fontFamily)}" font-size="${String(layout.fontSizePx)}px">
 <style>
 .key {fill: ${theme.key};}
 .value {fill: ${theme.value};}
