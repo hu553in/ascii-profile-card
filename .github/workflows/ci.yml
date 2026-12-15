@@ -50,7 +50,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: release-notes
-        uses: hu553in/common-things/.github/actions/release-notes@main
+        uses: hu553in/repo-ops/.github/actions/release-notes@main
       - uses: softprops/action-gh-release@v3
         with:
           body_path: ${{ steps.release-notes.outputs.changelog }}
