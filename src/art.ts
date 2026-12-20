@@ -2,9 +2,9 @@
    seed hashing below are integer bit-mixing algorithms: `| 0` / `>>> 0` are
    the int32/uint32 wrapping they are built on. Math.trunc is NOT equivalent
    (it neither wraps nor drops the sign bit). */
-import sharp from "sharp";
+import sharp from 'sharp';
 
-import type { Config } from "./config";
+import type { Config } from './config';
 
 // Renders a seeded, surreal flow-field (domain-warped fractal noise with
 // contour bands) into a grayscale PNG for ascii-image-converter to pick up.
@@ -40,8 +40,7 @@ const createNoise = (random: () => number) => {
   const size = 64;
   const grid = Array.from({ length: size * size }, random);
   const at = (x: number, y: number) =>
-    grid[(((y % size) + size) % size) * size + (((x % size) + size) % size)] ??
-    0;
+    grid[(((y % size) + size) % size) * size + (((x % size) + size) % size)] ?? 0;
 
   return (x: number, y: number) => {
     const x0 = Math.floor(x);
@@ -57,13 +56,8 @@ const createNoise = (random: () => number) => {
   };
 };
 
-export const renderArt = async (
-  art: Config["art"],
-  rows: number,
-  file: string
-): Promise<void> => {
-  const seed =
-    art.seed === "daily" ? new Date().toISOString().slice(0, 10) : art.seed;
+export const renderArt = async (art: Config['art'], rows: number, file: string): Promise<void> => {
+  const seed = art.seed === 'daily' ? new Date().toISOString().slice(0, 10) : art.seed;
   const noise = createNoise(mulberry32(hashSeed(seed)));
   const fbm = (x: number, y: number) => {
     let value = 0;
@@ -100,8 +94,7 @@ export const renderArt = async (
       );
       // Cosine contour bands over the warped field: reads as flowing,
       // topographic streaks once mapped to the ASCII ramp.
-      const banded =
-        0.5 + 0.5 * Math.cos(2 * Math.PI * (warped * art.bands + nx * 0.35));
+      const banded = 0.5 + 0.5 * Math.cos(2 * Math.PI * (warped * art.bands + nx * 0.35));
 
       pixels[y * width + x] = Math.round(banded ** art.contrast * 255);
     }

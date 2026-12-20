@@ -1,2 +1,43 @@
 [install]
-minimumReleaseAge = 259200
+minimumReleaseAge = "3d"
+
+[fmt]
+arrowParens = "avoid"
+bracketSameLine = false
+bracketSpacing = true
+endOfLine = "lf"
+jsxSingleQuote = true
+printWidth = 100
+proseWrap = "always"
+quoteProps = "as-needed"
+semi = true
+singleQuote = true
+sortImports = true
+sortPackageJson = { sortScripts = true }
+tabWidth = 2
+trailingComma = "es5"
+useTabs = false
+
+[lint]
+reportUnusedDisableDirectives = "error"
+typeAware = true
+
+[lint.categories]
+correctness = "error"
+pedantic = "error"
+perf = "error"
+suspicious = "error"
+
+[lint.rules]
+"max-lines-per-function" = "off"
+"no-alert" = "error"
+"no-bitwise" = "error"
+"prefer-const" = "error"
+"typescript/ban-ts-comment" = [
+  "error",
+  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
+]
+"typescript/no-explicit-any" = "error"
+"typescript/prefer-readonly-parameter-types" = "off"
+"typescript/return-await" = ["error", "always"]
+"typescript/strict-boolean-expressions" = ["error", { allowNullableString = true }]

@@ -1,4 +1,7 @@
-import { graphql } from "@octokit/graphql";
+import { graphql } from '@octokit/graphql';
+import { z } from 'zod';
+
+const codeFrequencySchema = z.array(z.tuple([z.number(), z.number(), z.number()]));
 
 export interface Stats {
   contributedRepos: number;
@@ -28,13 +31,9 @@ interface RepositoriesPage {
 
 type Gql = ReturnType<typeof graphql.defaults>;
 
-const REPOSITORY_STATS = ["repos", "stars", "topLanguages"] as const;
-const PROFILE_STATS = [
-  "contributedRepos",
-  "followers",
-  "contributions",
-] as const;
-const LOC_STATS = ["loc", "locAdded", "locDeleted"] as const;
+const REPOSITORY_STATS = ['repos', 'stars', 'topLanguages'] as const;
+const PROFILE_STATS = ['contributedRepos', 'followers', 'contributions'] as const;
+const LOC_STATS = ['loc', 'locAdded', 'locDeleted'] as const;
 
 const emptyStats: Stats = {
   contributedRepos: 0,
@@ -45,7 +44,7 @@ const emptyStats: Stats = {
   locDeleted: 0,
   repos: 0,
   stars: 0,
-  topLanguages: ["?"],
+  topLanguages: ['?'],
 };
 
 // Lifetime additions/deletions, summed from GitHub's precomputed weekly
@@ -83,11 +82,15 @@ const codeFrequency = async (
     return { added: 0, deleted: 0 };
   }
 
-  const weeks = (await ready.json()) as [number, number, number][];
+  const parsed = codeFrequencySchema.safeParse(await ready.json());
+  if (!parsed.success) {
+    return { added: 0, deleted: 0 };
+  }
+
   let added = 0;
   let deleted = 0;
 
-  for (const [, weekAdded, weekDeleted] of weeks) {
+  for (const [, weekAdded, weekDeleted] of parsed.data) {
     added += weekAdded;
     deleted += Math.abs(weekDeleted);
   }
@@ -128,10 +131,7 @@ const fetchRepositories = async (gql: Gql, login: string, stats: Stats) => {
       repoNames.push(node.name);
       stats.stars += node.stargazerCount;
       for (const edge of node.languages.edges) {
-        languageSizes.set(
-          edge.node.name,
-          (languageSizes.get(edge.node.name) ?? 0) + edge.size
-        );
+        languageSizes.set(edge.node.name, (languageSizes.get(edge.node.name) ?? 0) + edge.size);
       }
     }
     cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null;
@@ -150,18 +150,10 @@ const fetchRepositories = async (gql: Gql, login: string, stats: Stats) => {
 // date. Windows are aligned to UTC day boundaries and end 1s before the
 // next one starts: the calendar counts whole days, and a window cut mid-day
 // counts that day on BOTH sides (verified against the live API).
-const fetchContributions = async (
-  gql: Gql,
-  login: string,
-  createdAt: string
-) => {
+const fetchContributions = async (gql: Gql, login: string, createdAt: string) => {
   const yearMs = 365 * 24 * 3600 * 1000;
   const created = new Date(createdAt);
-  const firstDay = Date.UTC(
-    created.getUTCFullYear(),
-    created.getUTCMonth(),
-    created.getUTCDate()
-  );
+  const firstDay = Date.UTC(created.getUTCFullYear(), created.getUTCMonth(), created.getUTCDate());
   const now = Date.now();
   const windows: { from: string; to: string }[] = [];
 
@@ -173,7 +165,7 @@ const fetchContributions = async (
   }
 
   const totals = await Promise.all(
-    windows.map((window) =>
+    windows.map(window =>
       gql<{
         user: {
           contributionsCollection: {
@@ -195,9 +187,7 @@ const fetchContributions = async (
   let contributions = 0;
 
   for (const window of totals) {
-    contributions +=
-      window.user.contributionsCollection.contributionCalendar
-        .totalContributions;
+    contributions += window.user.contributionsCollection.contributionCalendar.totalContributions;
   }
 
   return contributions;
@@ -210,10 +200,9 @@ export const fetchStats = async (
   token: string | undefined,
   used: ReadonlySet<string>
 ): Promise<Stats> => {
-  const needLoc = LOC_STATS.some((stat) => used.has(stat));
-  const needRepositories =
-    needLoc || REPOSITORY_STATS.some((stat) => used.has(stat));
-  const needProfile = PROFILE_STATS.some((stat) => used.has(stat));
+  const needLoc = LOC_STATS.some(stat => used.has(stat));
+  const needRepositories = needLoc || REPOSITORY_STATS.some(stat => used.has(stat));
+  const needProfile = PROFILE_STATS.some(stat => used.has(stat));
   const stats = { ...emptyStats };
 
   if (!(needRepositories || needProfile)) {
@@ -221,7 +210,7 @@ export const fetchStats = async (
   }
 
   if (!token) {
-    console.warn("GITHUB_TOKEN is not set — rendering with placeholder stats.");
+    console.warn('GITHUB_TOKEN is not set — rendering with placeholder stats.');
 
     return stats;
   }
@@ -253,12 +242,8 @@ export const fetchStats = async (
     stats.followers = user.followers.totalCount;
     stats.contributedRepos = user.repositoriesContributedTo.totalCount;
 
-    if (used.has("contributions")) {
-      stats.contributions = await fetchContributions(
-        gql,
-        login,
-        user.createdAt
-      );
+    if (used.has('contributions')) {
+      stats.contributions = await fetchContributions(gql, login, user.createdAt);
     }
   }
 
@@ -267,7 +252,7 @@ export const fetchStats = async (
 
     if (needLoc) {
       const frequencies = await Promise.all(
-        repoNames.map((repo) => codeFrequency(login, repo, token))
+        repoNames.map(repo => codeFrequency(login, repo, token))
       );
 
       for (const frequency of frequencies) {

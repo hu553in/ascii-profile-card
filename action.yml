@@ -26,41 +26,37 @@ runs:
     - uses: oven-sh/setup-bun@v2
       with:
         bun-version-file: ${{ github.action_path }}/package.json
-
     - name: Install ascii-image-converter
       shell: bash
       run: bash "$GITHUB_ACTION_PATH/scripts/install-ascii-image-converter.sh"
-
     - name: Install dependencies
       shell: bash
-      run: bun install --frozen-lockfile --production --cwd "$GITHUB_ACTION_PATH"
-
-    - name: Render the card
+      run: bun ci --production --cwd "$GITHUB_ACTION_PATH"
+    - name: Render card
       id: render
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
         CONFIG: ${{ inputs.config }}
       run: |
+        set -euo pipefail
         output_dir="$(mktemp -d "$RUNNER_TEMP/ascii-profile-card.XXXXXXXX")"
         OUTPUT_DIR="$output_dir" bun "$GITHUB_ACTION_PATH/src/main.ts"
         printf 'output-dir=%s\n' "$output_dir" >> "$GITHUB_OUTPUT"
-
-    - name: Publish to the output branch
-      uses: peaceiris/actions-gh-pages@v4
+    - uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ inputs.token }}
         publish_branch: ${{ inputs.branch }}
         publish_dir: ${{ steps.render.outputs.output-dir }}
         force_orphan: true
         commit_message: 'chore: update ascii-profile-card'
-
-    - name: Job summary
+    - name: Write job summary
       shell: bash
       env:
         BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ inputs.branch }}
         OUTPUT_DIR: ${{ steps.render.outputs.output-dir }}
       run: |
+        set -euo pipefail
         {
           echo '### ascii-profile-card updated'
           echo ''

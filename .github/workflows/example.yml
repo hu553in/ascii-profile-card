@@ -11,7 +11,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   example:
@@ -22,15 +22,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - id: example
+      - name: Load example config
+        id: example
         run: |
           {
             echo 'config<<CONFIG_EOF'
             cat example-config.yml
             echo 'CONFIG_EOF'
           } >> "$GITHUB_OUTPUT"
-
       - uses: ./
         with:
           config: ${{ steps.example.outputs.config }}

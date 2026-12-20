@@ -27,7 +27,7 @@ The example is generated from [`example-config.yml`](example-config.yml) by this
 
    concurrency:
      group: ${{ github.workflow }}
-     cancel-in-progress: true
+     cancel-in-progress: false
 
    jobs:
      card:
@@ -139,7 +139,7 @@ for which GitHub does not provide statistics.
 
 ### Appearance and output
 
-- `art` controls the seed, `columns` / `rows` (rows is a minimum — the art grows to match a taller
+- `art` controls the seed, `columns` / `rows` (rows is a minimum; the art grows to match a taller
   info column), noise, warp, contour bands, and contrast.
 - `ascii.flags` is an array of extra converter arguments. Output must remain plain text at the
   dimensions set by `art.columns` and the rendered row count.
@@ -179,7 +179,7 @@ Requirements:
 - Bun
 - [ascii-image-converter](https://github.com/TheZoraiz/ascii-image-converter)
 - [GitHub CLI](https://cli.github.com)
-- `xmllint`
+- `actionlint`, `cog`, `shfmt`, `shellcheck`, and `xmllint`
 
 ```bash
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
@@ -188,9 +188,8 @@ CONFIG="$(cat example-config.yml)" GITHUB_TOKEN="$(gh auth token)" bun generate
 bun check:all
 ```
 
-`bun check:all` runs formatting, linting, action, hook, workflow, TypeScript, and unused dependency
-checks, tests, a production dependency audit, and a complete example render with XML and content
-checks. Use `bun check:fix` to apply supported fixes before the full check.
+Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
+offline static checks.
 
 ## Releases
 
