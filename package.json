@@ -1,6 +1,6 @@
 {
   "name": "ascii-profile-card",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "GitHub Action that generates Neofetch-style SVG profile cards with daily ASCII art and GitHub stats.",
   "homepage": "https://github.com/marketplace/actions/ascii-profile-card",
