@@ -87,8 +87,8 @@ the relevant repositories and write to the profile repository.
 
 ## Configuration
 
-Only `card.lines` is required. The complete copy-ready configuration, including every default, is in
-[`example-config.yml`](example-config.yml).
+Set `card.lines` and, if you use `{uptime}`, set `uptimeStart` to an ISO date (`YYYY-MM-DD`). See
+[`example-config.yml`](example-config.yml) for the full configuration.
 
 ### Card lines
 
@@ -127,7 +127,7 @@ breaks.
 | `{stars}`            | Stars across owned, non-fork repositories                  |
 | `{followers}`        | Followers                                                  |
 | `{contributions}`    | Contributions since account creation                       |
-| `{topLanguages}`     | Four most-used languages by repository language size       |
+| `{topLanguages}`     | Top four by size using the ten largest languages per repo  |
 | `{loc}`              | Lifetime additions minus deletions                         |
 | `{locAdded}`         | Lifetime additions, rendered with the theme's add color    |
 | `{locDeleted}`       | Lifetime deletions, rendered with the theme's delete color |
@@ -176,10 +176,11 @@ action.
 
 Requirements:
 
-- Bun
+- Bun at the version declared in [package.json](package.json)
+- Node.js in the range declared in [package.json](package.json)
 - [ascii-image-converter](https://github.com/TheZoraiz/ascii-image-converter)
 - [GitHub CLI](https://cli.github.com)
-- `actionlint`, `cog`, `shfmt`, `shellcheck`, and `xmllint`
+- `actionlint`, `shfmt`, `shellcheck`, and `xmllint` for local checks and `cog` for commit hooks
 
 ```bash
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
@@ -188,10 +189,12 @@ CONFIG="$(cat example-config.yml)" GITHUB_TOKEN="$(gh auth token)" bun generate
 bun check:all
 ```
 
-Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
-offline static checks.
+Run `bun check:fix` to apply supported fixes before the full check. For static checks only, use
+`bun check:static` or `bun check:static:fix`.
 
-## Releases
+### Releases
+
+From a clean `main` checkout tracking `origin/main`, run:
 
 ```bash
 bun release:patch
@@ -200,9 +203,7 @@ bun release:patch
 Use `bun release:minor` or `bun release:major` instead for a larger version change.
 
 Release It! updates `package.json` and creates the release commit after the pre-commit checks pass.
-It then creates the annotated `vX.Y.Z` tag and pushes both. Run from a clean `main` checkout
-tracking `origin/main`, with Node.js satisfying
-[Release It!'s requirements](https://github.com/release-it/release-it/blob/main/package.json).
+It then creates the annotated `vX.Y.Z` tag and pushes both.
 
 CI creates a draft GitHub release with generated notes. Enable **Publish this Action to the GitHub
 Marketplace**, choose the Marketplace categories, and publish the draft. Publishing makes the exact
