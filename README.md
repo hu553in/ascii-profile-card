@@ -180,7 +180,7 @@ Requirements:
 - Node.js in the range declared in [package.json](package.json)
 - [ascii-image-converter](https://github.com/TheZoraiz/ascii-image-converter)
 - [GitHub CLI](https://cli.github.com)
-- `actionlint`, `shfmt`, `shellcheck`, and `xmllint` for local checks and `cog` for commit hooks
+- `actionlint`, `shellcheck`, and `xmllint` for local checks and `cog` for commit hooks
 
 ```bash
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
@@ -193,6 +193,9 @@ Run `bun check:fix` to apply supported fixes before the full check. For static c
 `bun check:static` or `bun check:static:fix`.
 
 ### Releases
+
+Configure Git to sign commits with a key GitHub recognizes. You need permission to push to `main`
+and create `v*` tags.
 
 From a clean `main` checkout tracking `origin/main`, run:
 

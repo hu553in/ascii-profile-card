@@ -32,11 +32,12 @@ const xpath = (svg: string, expression: string): string =>
 
 describe('card rendering', () => {
   test.each([
-    ['left', [22, 22, 22], [24, 32, 26]],
-    ['right', [38, 30, 36], [40, 40, 40]],
-  ] satisfies [string, number[], number[]][])(
-    'aligns multiline values to the %s',
-    (align, starts, ends) => {
+    ['left', 40, [22, 22, 22], [24, 32, 26]],
+    ['right', 40, [38, 30, 36], [40, 40, 40]],
+    ['right', 16, [22, 14, 20], [24, 24, 24]],
+  ] satisfies [string, number, number[], number[]][])(
+    'aligns multiline values to the %s with rule width %i',
+    (align, ruleWidth, starts, ends) => {
       const config = loadConfig(
         JSON.stringify({
           card: {
@@ -46,7 +47,7 @@ describe('card rendering', () => {
               { key: 'Short', type: 'kv', value: 'Rust' },
             ],
           },
-          layout: { ruleWidth: 40, valueColumn: 8 },
+          layout: { ruleWidth, valueColumn: 8 },
         })
       );
       const svg = renderSvg(config, ['#'], stats, config.themes.dark);
@@ -60,6 +61,24 @@ describe('card rendering', () => {
       expect(rows.map(row => row.length)).toStrictEqual(ends);
     }
   );
+
+  test.each([
+    { text: 'Project overview', type: 'header' },
+    { title: 'Project overview', type: 'section' },
+  ])('aligns values to the visible end of a full-width heading %j', heading => {
+    const config = loadConfig(
+      JSON.stringify({
+        card: { align: 'right', lines: [heading, { key: 'Language', type: 'kv', value: 'Go' }] },
+        layout: { ruleWidth: 16 },
+      })
+    );
+    const svg = renderSvg(config, ['#'], stats, config.themes.dark);
+    const title = xpath(svg, `string(${infoRows}[1])`);
+    const row = xpath(svg, `string(${infoRows}[2])`);
+
+    expect(row).toEndWith('Go');
+    expect(row).toHaveLength(title.trimEnd().length);
+  });
 
   test.each(['\n', '\r\n', '\r'])('preserves internal blank rows with %j line endings', newline => {
     const config = loadConfig(

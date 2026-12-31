@@ -98,7 +98,8 @@ const keyValueLine = (
 };
 
 const ruleLine = (layout: Config['layout'], label: string, isHeader: boolean): RenderedLine => {
-  const text = isHeader ? `${label} ` : `- ${label} `;
+  const title = isHeader ? label : `- ${label}`;
+  const text = title.length < layout.ruleWidth ? `${title} ` : title;
   const dashes = '—'.repeat(Math.max(layout.ruleWidth - text.length, 0));
   return {
     plain: text + dashes,
@@ -146,9 +147,15 @@ export const renderSvg = (config: Config, art: string[], stats: Stats, theme: Th
     }
   }
   const renderConfig = { ...config, layout };
-  const infoLines = config.card.lines.flatMap(line => renderLine(line, stats, renderConfig));
+  const renderLines = () =>
+    config.card.lines.flatMap(line => renderLine(line, stats, renderConfig));
+  let infoLines = renderLines();
   const artCols = Math.max(...art.map(line => line.length));
   const infoCols = Math.max(...infoLines.map(line => line.plain.length));
+  if (config.card.align === 'right' && infoCols > layout.ruleWidth) {
+    layout.ruleWidth = infoCols;
+    infoLines = renderLines();
+  }
   const infoX = layout.paddingPx + artCols * layout.charWidthPx + layout.columnGapPx;
   const width = Math.ceil(infoX + infoCols * layout.charWidthPx + layout.paddingPx);
   const rows = Math.max(art.length, infoLines.length);

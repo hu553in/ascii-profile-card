@@ -28,7 +28,7 @@ runs:
         bun-version-file: ${{ github.action_path }}/package.json
     - name: Install ascii-image-converter
       shell: bash
-      run: bash "$GITHUB_ACTION_PATH/scripts/install-ascii-image-converter.sh"
+      run: bun "$GITHUB_ACTION_PATH/scripts/install-ascii-image-converter.ts"
     - name: Install dependencies
       shell: bash
       run: bun ci --production --cwd "$GITHUB_ACTION_PATH"
@@ -57,6 +57,7 @@ runs:
         OUTPUT_DIR: ${{ steps.render.outputs.output-dir }}
       run: |
         set -euo pipefail
+        shopt -s dotglob
         {
           echo '### ascii-profile-card updated'
           echo ''
