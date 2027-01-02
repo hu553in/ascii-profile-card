@@ -29,15 +29,17 @@ perf = "error"
 suspicious = "error"
 
 [lint.rules]
+# Keep related renderer and test logic together.
 "max-lines-per-function" = "off"
 "no-alert" = "error"
 "no-bitwise" = "error"
 "prefer-const" = "error"
-"typescript/ban-ts-comment" = [
-  "error",
-  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
-]
 "typescript/no-explicit-any" = "error"
+# Library and API types are mutable.
 "typescript/prefer-readonly-parameter-types" = "off"
 "typescript/return-await" = ["error", "always"]
 "typescript/strict-boolean-expressions" = ["error", { allowNullableString = true }]
+
+[test]
+coverageSkipTestFiles = true
+coverageThreshold = { functions = 0.8, lines = 0.85 }

@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignoreBinaries": ["actionlint", "xmllint"]
+  "ignoreBinaries": ["action-validator", "actionlint", "xmllint"]
 }

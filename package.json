@@ -9,10 +9,8 @@
   "repository": "https://github.com/hu553in/ascii-profile-card",
   "type": "module",
   "scripts": {
-    "check:action": "bunx --minimum-release-age 3d --package @action-validator/cli action-validator action.yml",
-    "check:all": "bun check:static && bun check:action && bun check:vulns && bun test --coverage && bun check:render",
+    "check:all": "bun check:static && action-validator action.yml && bun check:vulns && bun test --coverage",
     "check:fix": "bun lint:fix && bun check:all",
-    "check:render": "sh -eu -c 'output_dir=$(mktemp -d \"${TMPDIR:-/tmp}/ascii-profile-card.XXXXXXXX\"); cleanup() { rm -rf -- \"$output_dir\"; }; trap cleanup EXIT; OUTPUT_DIR=\"$output_dir\" CONFIG=\"$(cat example-config.yml)\" bun generate; xmllint --noout \"$output_dir/dark_mode.svg\" \"$output_dir/light_mode.svg\"; grep -q \"Mona Lisa Octocat\" \"$output_dir/dark_mode.svg\"; grep -q \"on GitHub\" \"$output_dir/light_mode.svg\"'",
     "check:static": "bun lint && lefthook validate && actionlint && bun check && knip",
     "check:static:fix": "bun lint:fix && bun check:static",
     "check:vulns": "bun audit --prod --audit-level=high",
@@ -40,7 +38,5 @@
     "node": "^22.23.0 || ^24.22.0 || ^26.12.0"
   },
   "packageManager": "bun@1.5.0",
-  "trustedDependencies": [
-    "sharp"
-  ]
+  "trustedDependencies": []
 }

@@ -29,6 +29,8 @@ jobs:
         with:
           node-version-file: package.json
       - uses: hu553in/repo-ops/.github/actions/setup-tools@main
+        with:
+          action-validator: 'true'
       - uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
@@ -38,9 +40,7 @@ jobs:
       - run: bun scripts/install-ascii-image-converter.ts
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
       - run: bun ci
-      - env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bun check:all
+      - run: bun check:all
 
   release:
     needs: check

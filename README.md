@@ -47,7 +47,7 @@ The example is generated from [`example-config.yml`](example-config.yml) by this
    ```
 
    Each workflow run refreshes the stats; the date-seeded art changes daily. The `v1` tag receives
-   backward-compatible updates; use an exact tag such as `v1.1.0` or a commit SHA for an immutable
+   backward-compatible updates; use an exact tag such as `v1.2.3` or a commit SHA for an immutable
    pin.
 
 2. Embed the generated files in your profile `README.md`, replacing `YOU` with your GitHub login:
@@ -139,8 +139,7 @@ for which GitHub does not provide statistics.
 
 ### Appearance and output
 
-- `art` controls the seed, `columns` / `rows` (rows is a minimum; the art grows to match a taller
-  info column), noise, warp, contour bands, and contrast.
+- `art` controls the seed, `columns`, minimum `rows`, noise, warp, contour bands, and contrast.
 - `ascii.flags` is an array of extra converter arguments. Output must remain plain text at the
   dimensions set by `art.columns` and the rendered row count.
 - `layout` controls font, spacing, rule width, value column, padding, and corner radius.
@@ -148,8 +147,7 @@ for which GitHub does not provide statistics.
 - `output.dark` and `output.light` set the generated file names and must differ, ignoring case.
 - `login` selects the stats account and defaults to the repository owner.
 
-The generated SVG grows to fit the configured rows and longest line, then scales to the width of the
-README column.
+The SVG scales to the width of the README column.
 
 Use a monospaced font; match `charWidthPx` and `rowHeightPx` to its character size. Emoji, wide
 characters, and some combining sequences may not align. Card text and font names are normalized to
@@ -167,10 +165,8 @@ The action currently supports Linux x64 runners such as `ubuntu-latest`.
 
 ## Inspiration
 
-This project was inspired by
-[Andrew Grant's ingenious profile repository](https://github.com/Andrew6rant/Andrew6rant), whose
-automated GitHub stats and lifetime lines-of-code card sparked the idea for a reusable, configurable
-action.
+Inspired by [Andrew Grant's profile repository](https://github.com/Andrew6rant/Andrew6rant), which
+shows automated GitHub stats and lifetime lines of code.
 
 ## Development
 
@@ -180,7 +176,8 @@ Requirements:
 - Node.js in the range declared in [package.json](package.json)
 - [ascii-image-converter](https://github.com/TheZoraiz/ascii-image-converter)
 - [GitHub CLI](https://cli.github.com)
-- `actionlint`, `shellcheck`, and `xmllint` for local checks and `cog` for commit hooks
+- `actionlint`, `action-validator`, `shellcheck`, and `xmllint` for local checks and `cog` for
+  commit hooks
 
 ```bash
 brew install TheZoraiz/ascii-image-converter/ascii-image-converter
@@ -189,8 +186,8 @@ CONFIG="$(cat example-config.yml)" GITHUB_TOKEN="$(gh auth token)" bun generate
 bun check:all
 ```
 
-Run `bun check:fix` to apply supported fixes before the full check. For static checks only, use
-`bun check:static` or `bun check:static:fix`.
+`bun generate` writes the SVGs to `out/`. Run `bun check:static` to skip action validation,
+vulnerability audits, and tests. Use `bun check:fix` or `bun check:static:fix` to apply fixes first.
 
 ### Releases
 
@@ -203,15 +200,10 @@ From a clean `main` checkout tracking `origin/main`, run:
 bun release:patch
 ```
 
-Use `bun release:minor` or `bun release:major` instead for a larger version change.
-
-Release It! updates `package.json` and creates the release commit after the pre-commit checks pass.
-It then creates the annotated `vX.Y.Z` tag and pushes both.
-
-CI creates a draft GitHub release with generated notes. Enable **Publish this Action to the GitHub
-Marketplace**, choose the Marketplace categories, and publish the draft. Publishing makes the exact
-release immutable and moves its floating major tag, such as `v1`, to the newly published stable
-version.
+Use `bun release:minor` or `bun release:major` instead for a larger version change. CI creates a
+draft GitHub release with generated notes. Enable **Publish this Action to the GitHub Marketplace**,
+choose the Marketplace categories, and publish the draft. Publishing makes the exact release
+immutable and moves its floating major tag, such as `v1`, to the newly published stable version.
 
 ## License
 

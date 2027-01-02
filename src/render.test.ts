@@ -185,4 +185,37 @@ describe('card rendering', () => {
       rmSync(outputDir, { force: true, recursive: true });
     }
   }, 15_000);
+
+  test('renders example-config.yml into valid dark and light SVGs', () => {
+    const outputDir = mkdtempSync(path.join(tmpdir(), 'ascii-profile-card-example-'));
+    const exampleConfig = readFileSync(
+      fileURLToPath(new URL('../example-config.yml', import.meta.url)),
+      'utf-8'
+    );
+
+    try {
+      execFileSync(process.execPath, [fileURLToPath(new URL('main.ts', import.meta.url))], {
+        env: {
+          ...process.env,
+          CONFIG: exampleConfig,
+          GITHUB_TOKEN: '',
+          OUTPUT_DIR: outputDir,
+        },
+        timeout: 20_000,
+      });
+
+      const darkSvg = readFileSync(path.join(outputDir, 'dark_mode.svg'), 'utf-8');
+      const lightSvg = readFileSync(path.join(outputDir, 'light_mode.svg'), 'utf-8');
+
+      execFileSync(
+        'xmllint',
+        ['--noout', path.join(outputDir, 'dark_mode.svg'), path.join(outputDir, 'light_mode.svg')],
+        { encoding: 'utf-8' }
+      );
+      expect(darkSvg).toContain('Mona Lisa Octocat');
+      expect(lightSvg).toContain('on GitHub');
+    } finally {
+      rmSync(outputDir, { force: true, recursive: true });
+    }
+  }, 25_000);
 });
